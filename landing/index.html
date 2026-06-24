@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoBin — умный контроль отходов в жилых комплексах</title>
+    <meta
+      name="description"
+      content="EcoBin — система мониторинга и аналитики обращения с ТБО через Telegram и IoT для жилых комплексов."
+    />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Inline SVG sprite: иконки вместо эмодзи -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m4 5v6m6-6v6" />
+        </symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24">
+          <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7M5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm13 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+        </symbol>
+        <symbol id="i-chart-down" viewBox="0 0 24 24">
+          <path d="M3 3v18h18M7 8l4 4 3-3 5 5" />
+        </symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24">
+          <path d="M21 11.5a8.38 8.38 0 0 1-9 8.5 9.06 9.06 0 0 1-4-1L3 21l1-4a8.5 8.5 0 0 1 5-12 8.38 8.38 0 0 1 12 6.5Z" />
+        </symbol>
+        <symbol id="i-server" viewBox="0 0 24 24">
+          <path d="M5 12V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M5 12h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm3 5h.01M12 17h.01" />
+        </symbol>
+        <symbol id="i-database" viewBox="0 0 24 24">
+          <path d="M12 8c4.97 0 9-1.34 9-3s-4.03-3-9-3-9 1.34-9 3 4.03 3 9 3Zm9-3v14c0 1.66-4.03 3-9 3s-9-1.34-9-3V5m18 7c0 1.66-4.03 3-9 3s-9-1.34-9-3" />
+        </symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24">
+          <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M6 6h12v12H6zM10 10h4v4h-4z" />
+        </symbol>
+        <symbol id="i-dashboard" viewBox="0 0 24 24">
+          <path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z" />
+        </symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24">
+          <path d="M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10 0 9-4 16-9 17ZM4 21c3-6 7-8 13-9" />
+        </symbol>
+        <symbol id="i-handshake" viewBox="0 0 24 24">
+          <path d="m11 17 2 2a1 1 0 0 0 3-3M14 14l2.5 2.5a1 1 0 0 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 0 1-1.42 0l-2-2a1 1 0 0 1 0-1.42l2.62-2.62a4 4 0 0 1 3.4-1.1l1.27.21M21 9V5a2 2 0 0 0-2-2h-4M3 7v7a2 2 0 0 0 .59 1.42L8 19" />
+        </symbol>
+        <symbol id="i-mobile" viewBox="0 0 24 24">
+          <path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm5 16h.01" />
+        </symbol>
+        <symbol id="i-send" viewBox="0 0 24 24">
+          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Навигация -->
+    <header class="nav">
+      <a href="#" class="nav__brand">
+        <img src="logo.png" alt="EcoBin" class="nav__logo" />
+        <span>EcoBin</span>
+      </a>
+      <nav class="nav__links">
+        <a href="#problem">Проблема</a>
+        <a href="#solution">Решение</a>
+        <a href="#how">Как работает</a>
+        <a href="#analytics">Аналитика</a>
+      </nav>
+      <a href="#cta" class="btn btn--primary btn--sm">Начать</a>
+    </header>
+
+    <!-- 1. Hero -->
+    <section class="hero">
+      <div class="hero__glow"></div>
+      <div class="container hero__inner">
+        <span class="badge">Smart-система для ЖКХ · Telegram + IoT</span>
+        <h1 class="hero__title">
+          EcoBin — умный контроль<br />отходов в жилых комплексах
+        </h1>
+        <p class="hero__subtitle">
+          Система мониторинга и аналитики обращения с ТБО через Telegram и IoT.
+          Жильцы выбрасывают мусор в одно нажатие, управляющая компания видит всё в реальном времени.
+        </p>
+        <div class="hero__actions">
+          <a href="https://t.me/eco_bin_tg_bot" class="btn btn--primary" target="_blank" rel="noopener">
+            <svg class="ic"><use href="#i-send" /></svg> Открыть Telegram-бот
+          </a>
+          <a href="http://92.38.49.133:8091" class="btn btn--ghost" target="_blank" rel="noopener">
+            Войти в админ-панель
+          </a>
+        </div>
+        <div class="hero__meta">
+          <div><b>5 сек</b><span>открытие ограждения</span></div>
+          <div><b>24/7</b><span>мониторинг площадки</span></div>
+          <div><b>100%</b><span>цифровизация событий</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Проблема -->
+    <section id="problem" class="section">
+      <div class="container">
+        <p class="eyebrow">Проблема</p>
+        <h2 class="section__title">Контейнерные площадки работают вслепую</h2>
+        <div class="cards cards--3">
+          <article class="card">
+            <div class="card__icon"><svg class="ic"><use href="#i-trash" /></svg></div>
+            <h3>Переполненные контейнеры</h3>
+            <p>Мусор копится быстрее, чем приезжает вывоз — антисанитария и жалобы жильцов.</p>
+          </article>
+          <article class="card">
+            <div class="card__icon"><svg class="ic"><use href="#i-truck" /></svg></div>
+            <h3>Нет контроля вывоза</h3>
+            <p>Управляющая компания не знает реальную загрузку и платит за лишние или редкие рейсы.</p>
+          </article>
+          <article class="card">
+            <div class="card__icon"><svg class="ic"><use href="#i-chart-down" /></svg></div>
+            <h3>Нет данных об использовании</h3>
+            <p>Инфраструктура не оцифрована: невозможно анализировать и планировать.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Решение / архитектура -->
+    <section id="solution" class="section section--soft">
+      <div class="container">
+        <p class="eyebrow">Решение</p>
+        <h2 class="section__title">EcoBin связывает жильцов, площадку и аналитику</h2>
+        <p class="section__lead">
+          Единая система из пяти компонентов — от Telegram-бота до умного ограждения и веб-аналитики.
+        </p>
+
+        <div class="arch">
+          <div class="arch__node">
+            <span class="arch__ic"><svg class="ic"><use href="#i-chat" /></svg></span>
+            <b>Telegram Bot</b>
+            <small>жильцы</small>
+          </div>
+          <div class="arch__link"></div>
+          <div class="arch__node">
+            <span class="arch__ic"><svg class="ic"><use href="#i-server" /></svg></span>
+            <b>Backend API</b>
+            <small>логика и события</small>
+          </div>
+          <div class="arch__split">
+            <div class="arch__branch">
+              <div class="arch__link arch__link--v"></div>
+              <div class="arch__node arch__node--sm">
+                <span class="arch__ic"><svg class="ic"><use href="#i-database" /></svg></span>
+                <b>PostgreSQL</b>
+                <small>хранение данных</small>
+              </div>
+            </div>
+            <div class="arch__branch">
+              <div class="arch__link arch__link--v"></div>
+              <div class="arch__node arch__node--sm">
+                <span class="arch__ic"><svg class="ic"><use href="#i-cpu" /></svg></span>
+                <b>IoT Controller</b>
+                <small>контейнерная площадка</small>
+              </div>
+            </div>
+            <div class="arch__branch">
+              <div class="arch__link arch__link--v"></div>
+              <div class="arch__node arch__node--sm">
+                <span class="arch__ic"><svg class="ic"><use href="#i-dashboard" /></svg></span>
+                <b>Web Admin Panel</b>
+                <small>аналитика</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Как это работает -->
+    <section id="how" class="section">
+      <div class="container">
+        <p class="eyebrow">Как это работает</p>
+        <h2 class="section__title">Четыре шага до чистого двора</h2>
+        <div class="steps">
+          <div class="step">
+            <span class="step__num">1</span>
+            <h3>Регистрация в Telegram</h3>
+            <p>Житель запускает бота EcoBin и создаёт профиль за несколько секунд.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">2</span>
+            <h3>Привязка квартиры</h3>
+            <p>Выбирает дом, подъезд и номер квартиры — система знает, кто пользуется площадкой.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">3</span>
+            <h3>Кнопка «Выбросить мусор»</h3>
+            <p>Одно нажатие — запрос уходит на backend и к IoT-контроллеру.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">4</span>
+            <h3>Открытие зоны + запись</h3>
+            <p>Умное ограждение открывается на несколько секунд, событие фиксируется в журнале.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Аналитика -->
+    <section id="analytics" class="section section--soft">
+      <div class="container analytics">
+        <div class="analytics__text">
+          <p class="eyebrow">Аналитика</p>
+          <h2 class="section__title">Дашборд для управляющей компании</h2>
+          <ul class="ticks">
+            <li>Графики активности по дням и часам</li>
+            <li>Пики использования контейнерной площадки</li>
+            <li>Распределение нагрузки по домам и подъездам</li>
+            <li>Статистика по времени и прогноз загрузки</li>
+          </ul>
+          <a href="http://92.38.49.133:8091" class="btn btn--primary" target="_blank" rel="noopener">
+            Открыть админ-панель
+          </a>
+        </div>
+
+        <!-- Минималистичный preview дашборда -->
+        <div class="dash">
+          <div class="dash__bar">
+            <span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>
+            <span class="dash__title">EcoBin · Dashboard</span>
+          </div>
+          <div class="dash__body">
+            <div class="kpis">
+              <div class="kpi"><small>Жителей</small><b>1 248</b></div>
+              <div class="kpi"><small>Открытий / сутки</small><b>312</b></div>
+              <div class="kpi"><small>За месяц</small><b>8 940</b></div>
+            </div>
+            <div class="chart">
+              <span style="height: 38%"></span>
+              <span style="height: 62%"></span>
+              <span style="height: 50%"></span>
+              <span style="height: 78%"></span>
+              <span style="height: 66%"></span>
+              <span style="height: 90%"></span>
+              <span style="height: 55%"></span>
+              <span style="height: 72%"></span>
+              <span style="height: 84%"></span>
+              <span style="height: 48%"></span>
+            </div>
+            <div class="chart__caption">Использование площадки по дням</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Экологический эффект -->
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow">Экологический эффект</p>
+        <h2 class="section__title">Чище двор — устойчивее город</h2>
+        <div class="cards cards--4">
+          <article class="card card--eco">
+            <div class="card__icon"><svg class="ic"><use href="#i-leaf" /></svg></div>
+            <h3>Меньше переполнений</h3>
+            <p>Контейнеры разгружаются вовремя.</p>
+          </article>
+          <article class="card card--eco">
+            <div class="card__icon"><svg class="ic"><use href="#i-truck" /></svg></div>
+            <h3>Оптимизация вывоза</h3>
+            <p>Рейсы по реальной загрузке.</p>
+          </article>
+          <article class="card card--eco">
+            <div class="card__icon"><svg class="ic"><use href="#i-handshake" /></svg></div>
+            <h3>Дисциплина жильцов</h3>
+            <p>Прозрачные правила и привычка.</p>
+          </article>
+          <article class="card card--eco">
+            <div class="card__icon"><svg class="ic"><use href="#i-mobile" /></svg></div>
+            <h3>Цифровизация ЖКХ</h3>
+            <p>Процессы в данных, а не на бумаге.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Финальный CTA -->
+    <section id="cta" class="cta">
+      <div class="container cta__inner">
+        <h2>Готовы сделать двор умнее?</h2>
+        <p>Подключите EcoBin и управляйте отходами на основе данных, а не догадок.</p>
+        <div class="hero__actions hero__actions--center">
+          <a href="https://t.me/eco_bin_tg_bot" class="btn btn--primary" target="_blank" rel="noopener">
+            <svg class="ic"><use href="#i-send" /></svg> Telegram Bot
+          </a>
+          <a href="http://92.38.49.133:8091" class="btn btn--ghost" target="_blank" rel="noopener">
+            Admin Panel
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span class="nav__brand"><img src="logo.png" alt="EcoBin" class="nav__logo" /> EcoBin</span>
+        <span>© 2026 EcoBin · Система управления ТБО для жилых комплексов</span>
+      </div>
+    </footer>
+  </body>
+</html>

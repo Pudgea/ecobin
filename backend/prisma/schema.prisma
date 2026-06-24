@@ -1,0 +1,120 @@
+// Prisma schema — система мониторинга обращения с ТБО
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  RESIDENT
+}
+
+enum AccessStatus {
+  SUCCESS
+  FAILED
+}
+
+// Администраторы веб-панели
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Жители (пользователи Telegram-бота)
+model User {
+  id           Int          @id @default(autoincrement())
+  telegramId   BigInt       @unique
+  username     String?
+  firstName    String?
+  lastName     String?
+  phone        String?
+  role         Role         @default(RESIDENT)
+  isActive     Boolean      @default(true)
+  apartment    Apartment?   @relation(fields: [apartmentId], references: [id], onDelete: SetNull)
+  apartmentId  Int?
+  accessEvents AccessEvent[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([apartmentId])
+}
+
+// Дома
+model Building {
+  id        Int        @id @default(autoincrement())
+  name      String
+  address   String
+  entrances Entrance[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// Подъезды
+model Entrance {
+  id         Int         @id @default(autoincrement())
+  number     Int
+  building   Building    @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  buildingId Int
+  apartments Apartment[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([buildingId, number])
+  @@index([buildingId])
+}
+
+// Квартиры
+model Apartment {
+  id         Int       @id @default(autoincrement())
+  number     Int
+  floor      Int?
+  entrance   Entrance  @relation(fields: [entranceId], references: [id], onDelete: Cascade)
+  entranceId Int
+  users      User[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([entranceId, number])
+  @@index([entranceId])
+}
+
+// События открытия контейнерной площадки
+model AccessEvent {
+  id        Int          @id @default(autoincrement())
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    Int?
+  status    AccessStatus @default(SUCCESS)
+  deviceId  String       @default("gate-01")
+  message   String?
+  createdAt DateTime     @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Журнал действий системы (audit log)
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actor     String   // "admin:1", "user:tg123", "system"
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Настройки системы (key-value)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
